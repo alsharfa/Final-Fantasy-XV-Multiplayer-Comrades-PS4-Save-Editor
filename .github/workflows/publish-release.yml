@@ -41,18 +41,35 @@ jobs:
           directory="release-assets/${tag}"
           notes="docs/releases/${tag}.md"
 
-          if existing_sha="$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null)"; then
-            if [ "$existing_sha" != "$TARGET_SHA" ]; then
-              echo "The existing tag points to another commit; it was left unchanged." >&2
+          verify_draft_target() {
+            local existing_sha release_target
+            if existing_sha="$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null)"; then
+              if [ "$existing_sha" != "$TARGET_SHA" ]; then
+                echo "The existing tag points to another commit; it was left unchanged." >&2
+                exit 1
+              fi
+            fi
+            release_target="$(gh release view "$tag" --repo "$GH_REPO" --json targetCommitish --jq '.targetCommitish')"
+            if [ "$release_target" != "$TARGET_SHA" ]; then
+              echo "The draft release targets another commit; it was left as a draft." >&2
               exit 1
             fi
-          fi
+          }
 
           if draft="$(gh release view "$tag" --repo "$GH_REPO" --json isDraft --jq '.isDraft' 2>/dev/null)"; then
             echo "Checking the existing release and its assets."
+            if [ "$draft" = true ]; then
+              verify_draft_target
+            fi
           else
+            if existing_sha="$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null)"; then
+              if [ "$existing_sha" != "$TARGET_SHA" ]; then
+                echo "The existing tag points to another commit; it was left unchanged." >&2
+                exit 1
+              fi
+            fi
             gh release create "$tag" --repo "$GH_REPO" --target "$TARGET_SHA" \
-              --title "FFXV COMRADES Save Editor ${tag} — Rust Edition" \
+              --title "FINAL FANTASY XV: COMRADES — PS4 Save Editor ${tag} (Rust Edition)" \
               --notes-file "$notes" --draft
             draft=true
           fi
@@ -80,11 +97,7 @@ jobs:
           diff -u "$verify/expected-names.txt" "$verify/remote-names.txt"
 
           if [ "$draft" = true ]; then
-            release_target="$(gh release view "$tag" --repo "$GH_REPO" --json targetCommitish --jq '.targetCommitish')"
-            if [ "$release_target" != "$TARGET_SHA" ]; then
-              echo "The draft release targets another commit; it was left as a draft." >&2
-              exit 1
-            fi
+            verify_draft_target
             gh release edit "$tag" --repo "$GH_REPO" --draft=false --latest
           fi
           gh release view "$tag" --repo "$GH_REPO" --json url --jq '.url'

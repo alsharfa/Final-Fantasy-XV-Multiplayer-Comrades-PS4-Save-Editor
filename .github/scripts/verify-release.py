@@ -42,8 +42,9 @@ for suffix in ["Windows_x64", "Source"]:
                 if entry.is_dir():
                     continue
                 relative = entry.filename.removeprefix(prefix)
-                # Only the repository README adds publication/download links.
-                if relative == "README.md":
+                # Repository documentation can evolve after publication; the
+                # released implementation, assets and build inputs stay exact.
+                if relative == "README.md" or (relative.startswith("docs/") and relative.endswith(".md")):
                     continue
                 local = ROOT / relative
                 assert local.is_file() and local.read_bytes() == archive.read(entry), relative

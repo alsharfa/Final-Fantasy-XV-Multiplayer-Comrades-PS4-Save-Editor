@@ -9,10 +9,11 @@ cryptography, catalogs, and writers remain in `engine/`. Running the packaged
 application requires no Python installation. This is a Rust/Tauri desktop port,
 not a claim that the binary save engine has been rewritten in Rust.
 
-The reference is the [v1.8.3 source release](https://github.com/alsharfa/Final-Fantasy-XV-Multiplayer-Comrades-PS4-Save-Editor/releases/tag/v1.8.3),
+The historical reference is the v1.8.3 source archive,
 specifically `FFXV_COMRADES_Save_Editor_v1.8.3_SOURCE.tar.xz` with SHA-256
 `766ea4f74e190986ef20b4c03b95d7ba7b9a19f026beb3ff8ee80b524aec793d`.
 The archive's `app.py`, `forge_core.py`, and `core_source/` define the behavior.
+The legacy download was retired; its fingerprint is retained here for provenance.
 The shorter repository-root README differs from the archive README and should
 not be used as the sole source of workflow details.
 

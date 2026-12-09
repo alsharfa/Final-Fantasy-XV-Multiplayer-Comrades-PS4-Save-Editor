@@ -1,0 +1,81 @@
+name: Deploy project site
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/deploy-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'alsharfa/Final-Fantasy-XV-Multiplayer-Comrades-PS4-Save-Editor' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check the static site
+        run: test -f site/index.html
+
+      - name: Check initial Pages setup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          settings="https://github.com/${GITHUB_REPOSITORY}/settings/pages"
+          if ! source="$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.build_type')"; then
+            echo "::error::Pages is not enabled or its settings are unavailable to this workflow."
+            {
+              echo '## One-time GitHub Pages setup required'
+              echo
+              echo "Open [Settings → Pages](${settings}) and set **Build and deployment → Source → GitHub Actions**, then re-run this workflow."
+              echo
+              echo 'The built-in GITHUB_TOKEN can deploy an enabled site, but cannot perform initial Pages enablement. This workflow does not create or request another token.'
+              echo 'If Pages is already enabled, check repository/organization Pages policy and workflow permissions.'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [ "$source" != workflow ]; then
+            echo "::error::Set the Pages publishing source to GitHub Actions before deploying."
+            echo "Open [Settings → Pages](${settings}), select **GitHub Actions** as the source, and re-run this workflow." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      # Initial enablement requires repository administration and cannot use
+      # GITHUB_TOKEN. Configure it once in Settings > Pages; do not set
+      # enablement: true here or add an administrator token to this workflow.
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: false
+
+      - name: Upload only the public static site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Record the deployed URL
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: echo "Project site deployed to ${PAGE_URL}" >> "$GITHUB_STEP_SUMMARY"
