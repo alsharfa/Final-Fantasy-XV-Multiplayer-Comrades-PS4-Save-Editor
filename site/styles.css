@@ -86,11 +86,11 @@ h1 em, .section-heading h2 em { color: var(--gold-bright); font-style: normal; }
 .editor-titlebar div span { display: block; margin-top: 1px; font-size: 14px; color: var(--muted); }
 .editor-version { margin-left: auto; font-size: 14px; color: var(--subtle); }
 .illustration-label { margin: 0; padding: 9px 22px; border-block: 1px solid #3b3f45; background: #24272c; color: #e1cda2; font-size: 14px; line-height: 1.5; }
-.editor-tabs { display: flex; padding: 0 14px; border-bottom: 1px solid var(--line); background: #101e2e; overflow-x: auto; scrollbar-width: thin; scroll-padding-inline: 8px; }
+.editor-tabs { display: flex; padding: 0 14px; border-bottom: 1px solid var(--line); background: #101e2e; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; scroll-padding-inline: 8px; }
 .editor-tabs button { position: relative; min-height: 50px; flex: 1 0 auto; padding: 13px 8px; border: 0; background: transparent; color: var(--muted); font-size: 14px; line-height: 1.6; cursor: pointer; white-space: nowrap; }
 .editor-tabs button:hover { color: var(--text); background: #23384d50; }
 .editor-tabs button[aria-selected="true"] { color: var(--gold-bright); }
-.editor-tabs button[aria-selected="true"]::after { content: ""; position: absolute; bottom: -1px; left: 9px; right: 9px; height: 2px; background: var(--gold); }
+.editor-tabs button[aria-selected="true"]::after { content: ""; position: absolute; bottom: 0; left: 9px; right: 9px; height: 2px; background: var(--gold); }
 .editor-tabs button:focus-visible { outline-offset: -5px; border-radius: 5px; }
 .editor-panel { min-height: 382px; padding: 24px; }
 .editor-panel:focus-visible { outline-offset: -5px; border-radius: 6px; }
