@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>FFXV COMRADES Save Editor</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to editor</a>
+  <div id="app" class="app-shell">
+    <aside class="sidebar" aria-label="Editor navigation">
+      <div class="brand"><span class="brand-rule" aria-hidden="true"></span><small>FINAL FANTASY XV</small><strong>COMRADES</strong><span class="edition">SAVE EDITOR</span></div>
+      <nav id="navigation" aria-label="Editing sections"></nav>
+      <div class="sidebar-bottom"><span class="small-caps">EDIT A WORKING COPY</span><p>Original saves stay intact.<br>Export to a separate folder.</p><button id="about-button" class="about-button" type="button" aria-controls="content">Help &amp; about <span aria-hidden="true">?</span></button></div>
+    </aside>
+    <div class="work-area">
+      <header class="toolbar">
+        <div class="file-identity"><span id="save-avatar" class="avatar-monogram" aria-hidden="true">C</span><div><strong id="save-name">No save loaded</strong><small id="save-detail">Open gameplay0.save to begin</small></div></div>
+        <div class="toolbar-control-group">
+          <div class="toolbar-actions">
+            <button id="open-button" class="button" type="button" title="Open gameplay0.save (Ctrl+O)" aria-keyshortcuts="Control+O" aria-controls="content" disabled>Open save <kbd aria-hidden="true">Ctrl O</kbd></button>
+            <button id="avatar-button" class="button subtle" type="button" title="Load the matching avatar0.save for character stats (Ctrl+Shift+O)" aria-keyshortcuts="Control+Shift+O" aria-controls="content" disabled>Character file</button>
+            <button id="export-button" class="button primary" type="button" title="Export applied changes to a separate folder (Ctrl+S)" aria-keyshortcuts="Control+S" disabled>Export saves <kbd aria-hidden="true">Ctrl S</kbd></button>
+          </div>
+          <p class="workflow-hint">Open <span aria-hidden="true">→</span> Apply changes <span aria-hidden="true">→</span> Export</p>
+        </div>
+      </header>
+      <main id="main" tabindex="-1" aria-labelledby="page-title">
+        <div class="page-heading"><div><span id="page-kicker" class="small-caps">YOUR SAVE, AT A GLANCE</span><h1 id="page-title" tabindex="-1">Dashboard</h1><p id="page-description">A clear view of your Glaive and save files.</p></div><span id="pending-badge" class="badge neutral">No changes</span></div>
+        <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+        <div id="content" class="content"></div>
+      </main>
+      <footer class="statusbar" aria-label="Editor status"><span id="backend-status"><i class="dot pending" aria-hidden="true"></i> Checking save engine…</span><span id="status-text">Starting editor</span><span id="verification-status"></span></footer>
+    </div>
+  </div>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description"><form method="dialog"><span class="dialog-symbol" aria-hidden="true">!</span><h2 id="confirm-title">Discard unapplied changes?</h2><p id="confirm-description"></p><div class="dialog-actions"><button class="button" value="cancel" autofocus>Cancel</button><button id="confirm-accept" class="button primary" value="accept">Continue</button></div></form></dialog>
+  <noscript>This desktop editor requires JavaScript to render its interface.</noscript>
+</body>
+</html>

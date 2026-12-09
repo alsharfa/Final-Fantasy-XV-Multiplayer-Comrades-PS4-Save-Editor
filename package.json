@@ -1,0 +1,18 @@
+{
+  "name": "ffxv-comrades-rust-editor-tests",
+  "version": "2.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Optional development tests for the local Tauri interface",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test tests/ui_logic.test.mjs",
+    "test:dom": "node --experimental-vm-modules --test tests/ui_dom.test.mjs",
+    "test:browser": "node tests/browser_smoke.mjs",
+    "build:engine": "node scripts/build-engine.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0",
+    "playwright": "1.62.1"
+  }
+}

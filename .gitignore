@@ -1,0 +1,9 @@
+/target/
+/dist/
+/node_modules/
+/binaries/
+/src-tauri/gen/
+/src-tauri/binaries/ForgeCore-*
+/test-results/
+*.log
+

@@ -1,0 +1,47 @@
+FFXV COMRADES Save Editor - Rust Edition v2.0.1
+
+WINDOWS x64
+1. Extract the entire portable ZIP into a normal folder.
+2. Keep FFXV_COMRADES_Save_Editor.exe, ForgeCore.exe and
+   WebView2Loader.dll together.
+3. Open FFXV_COMRADES_Save_Editor.exe.
+
+Python, Tkinter and Go are not required to run this portable package.
+Microsoft Edge WebView2 Runtime is required for the Tauri interface.
+Official runtime download: https://developer.microsoft.com/microsoft-edge/webview2/
+
+EDIT A SAVE
+1. Keep your own backup of the original save set.
+2. Open the individual COMRADES gameplay0.save file.
+3. Keep its matching avatar0.save in the same folder. The editor tries
+   to load it automatically. Use Character file for character/Glaive edits
+   if it was not loaded automatically.
+4. Change the controls on a page and select Apply.
+5. Select Export saves and choose a separate output folder.
+6. Read the export result and use your existing console import process.
+
+The editor uses private working copies. It exports modified files only.
+It does not copy files to a PlayStation or handle a raw PS4 USB container.
+A ZIP archive must be extracted before selecting gameplay0.save.
+
+SUPPORTED INPUTS AND EXPORTS
+The existing save engine supports the game's encrypted .save files and
+supported plaintext saves. When it decrypts a game file it keeps the
+metadata required for re-encryption. If you start with a plaintext file,
+keep its matching .ffxvmeta.json sidecar alongside it when available.
+Plaintext-only outputs are named gameplay0.edited.save/avatar0.edited.save;
+they are not automatically a complete console-ready save container.
+
+IF SOMETHING FAILS
+- Backend or loader missing: re-extract the full portable ZIP.
+  ForgeCore.exe and WebView2Loader.dll must be next to the editor EXE.
+- Character controls unavailable: load the matching avatar0.save.
+- Export saves unavailable: apply a change first.
+- Export refused in source folder: choose a separate folder.
+- Save rejected: confirm it is a COMRADES gameplay0 save, not the main
+  FFXV game save or a PS4 outer encrypted container.
+
+Changes are described in REVIEW-2.0.1.md and validation in VALIDATION.md
+(under docs/ in the source package). Keep a backup and test changes in
+your own game.
+

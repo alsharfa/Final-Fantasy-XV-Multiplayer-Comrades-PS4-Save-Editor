@@ -1,0 +1,26 @@
+[package]
+name = "ffxv-comrades-editor"
+version = "2.0.1"
+description = "FFXV COMRADES desktop save editor in Rust and Tauri"
+authors = ["Mohammed Alsharfa"]
+edition = "2021"
+rust-version = "1.94"
+build = "build.rs"
+
+[[bin]]
+name = "FFXV_COMRADES_Save_Editor"
+path = "src/main.rs"
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+ffxv-editor-core = { path = "../crates/editor-core" }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+

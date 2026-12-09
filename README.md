@@ -1,104 +1,100 @@
-# FFXV COMRADES Save Editor v1.8.3
+# FFXV COMRADES Save Editor — Rust Edition v2.0.1
 
-Modern Windows-oriented save editor for **FINAL FANTASY XV: COMRADES**.
+A Python-free Rust/Tauri desktop port of the v1.8.3 editor, with a compact interface and a bundled save engine.
 
-## Main editors
+![FFXV COMRADES](assets/comrades_header_1240_90.png)
 
-- Dashboard / save health
-- Gil + kW
-- Character / Glaive persistent `avatar0` stats
-- Chocobo Stats
-- Player Weapons
-- Abilities / Sigils
-- Collections
-- Inventory
-- Database
+## Download v2.0.1
 
-Equipment is intentionally not exposed as a separate editor page.
+**[Download the compiled Windows x64 application — 3.8 MB](https://github.com/alsharfa/Final-Fantasy-XV-Multiplayer-Comrades-PS4-Save-Editor/releases/download/v2.0.1/FFXV_COMRADES_Rust_v2.0.1_Windows_x64.zip)**
 
+Extract the entire ZIP, then open `FFXV_COMRADES_Save_Editor.exe`. Keep the included engine and WebView2 loader alongside it. No Python installation is needed.
 
-## Chocobo Stats
-
-The Chocobo page edits **existing registered COMRADES chocobos** in `gameplay0`. The schema mapping comes directly from `Black.Save.Multiplay.SaveChocoboDataStruct.ChocoboDataStruct`.
-
-Editable fields:
-
-- Current Level
-- Level Cap
-- Limit Max Level
-- Skill Level
-- Stamina
-- Jump
-- Top Speed (float / mph display value)
-- Injury Percent
-
-The editor preserves chocobo identity, personality, rarity, color, training arrays, injury flags, and all unknown bytes. It does **not** create a new chocobo in an empty slot or modify registration/unlock flags.
+- [Release notes and all downloads](https://github.com/alsharfa/Final-Fantasy-XV-Multiplayer-Comrades-PS4-Save-Editor/releases/tag/v2.0.1)
+- [Source/build package](https://github.com/alsharfa/Final-Fantasy-XV-Multiplayer-Comrades-PS4-Save-Editor/releases/download/v2.0.1/FFXV_COMRADES_Rust_v2.0.1_Source.zip)
+- [Detailed review](https://github.com/alsharfa/Final-Fantasy-XV-Multiplayer-Comrades-PS4-Save-Editor/releases/download/v2.0.1/FFXV_COMRADES_Rust_v2.0.1_Review.md)
+- [SHA-256 checksums](https://github.com/alsharfa/Final-Fantasy-XV-Multiplayer-Comrades-PS4-Save-Editor/releases/download/v2.0.1/FFXV_COMRADES_Rust_v2.0.1_SHA256SUMS.txt)
 
 
-**Runtime note:** the previously supplied gameplay0 samples contain `0` registered chocobos, so the new writer has been validated structurally and with a synthetic serialized record, but still needs one live in-game round-trip using a save that actually contains your Black Chocobo.
+Version 2.0.1 fixes draft loss when loading a character file, weapon preset behavior, close/operation races and export recovery. It also improves focus, readable help text and access to actions in compact windows. See [the review and fixes](docs/REVIEW-2.0.1.md) and [the UI review](docs/UI_REVIEW.md).
 
-## Player Weapons
+## Run the Windows package
 
-The player-weapon editor targets the active Glaive's real owned/equipped weapon instances. It supports the mapped display fields used by the current research set, including current level, level cap, attack, visible bonus stats, signed resistances, and verified weapon abilities.
+1. Extract the **entire** Windows x64 portable ZIP.
+2. Keep `FFXV_COMRADES_Save_Editor.exe`, `ForgeCore.exe`, and `WebView2Loader.dll` in the same folder.
+3. Open `FFXV_COMRADES_Save_Editor.exe`.
 
-Verified real-name ability mappings retained in this release:
+Python, Tkinter, Rust, Go and Node.js are **not required to run the compiled package**. Windows 10/11 x64 and the Microsoft Edge WebView2 Runtime are the intended environment. If WebView2 is missing, install it from https://developer.microsoft.com/microsoft-edge/webview2/.
 
-- Penetrator X = `0x0105E7CA`
-- Punisher II = `0x0105CE8F`
-- None = `0x01009E27`
+The editor EXE was successfully cross-compiled for Windows x64. Native Windows execution and in-game verification were not available in this build environment. See [the validation report](docs/VALIDATION.md) for exactly what passed and what remains unverified.
 
-COMRADES serializes the two weapon ability links in reverse display order. The editor compensates for this so **Ability 1** is the left in-game ability and **Ability 2** is the right in-game ability.
+## What was converted
 
-Unknown/unmapped ability IDs are preserved rather than renamed or replaced automatically.
+The original `FFXV_COMRADES_Save_Editor.pyw` is only a launcher. This project replaces its Python/Tkinter application (`app.py`) and Python backend client (`forge_core.py`) with:
 
-## v1.8.3 Chocobo editor
+- **Rust session management:** isolated working copies, backend communication, edit validation, dirty state, staged export, backups, rollback and shutdown cleanup.
+- **Tauri desktop host:** native file/folder dialogs, background operations, close protection and an embedded local interface.
+- **HTML/CSS/JavaScript controls:** compact navigation, explicit Apply and Export saves actions, accessible labels, filtering, and per-page editing.
 
-This release adds a schema-backed Chocobo Stats page for registered chocobos while retaining all v1.7.0 deep-review reliability fixes.
+The existing **Go save parser, encryption, catalogs and writers are retained unchanged** in `engine/`. The Windows package includes that compiled engine. This preserves the v1.8.3 file-format behavior while removing the Python runtime requirement. The engine's historical protocol version is still `2.8.0-wpf`; the new desktop is Tauri, not WPF.
 
-## v1.7.0 reliability improvements
+## Editing areas
 
-This release adds source-safe export handling, failed-Apply cleanup, duplicate-weapon instance handling, signed resistance preservation, backend protocol/version verification, process timeouts, improved input validation, dirty-state indication, keyboard shortcuts, and a more responsive UI.
+| Page | Controls |
+| --- | --- |
+| Dashboard | Loaded save set, save health, verification and export state |
+| Gil + kW | Manual values and the existing maximum presets |
+| Character | Persistent Glaive stats from matching `avatar0.save` |
+| Chocobos | Existing registered records, levels/caps, stamina, jump, speed and injury |
+| Player weapons | Current weapon instances, levels, attack, bonuses, resistances and verified abilities |
+| Abilities / Sigils | Existing ability level/enabled state, supported sigil ownership and ability-tree reference |
+| Collections | Individual quantities and existing group actions |
+| Inventory | Existing item ownership, quantities and group actions |
+| Database | Searchable names, categories and identifiers |
 
-Existing files in an export destination are backed up before replacement. The editor will not intentionally overwrite the original loaded save directory as the modded output destination.
+Unknown weapon fields and current unmapped ability IDs are preserved. Duplicate weapon names remain distinct instances. The port does not add new Chocobo registration, unverified weapon EXP fields, or save-format guesses.
 
-## Run from source
+## Load, edit and export
 
-Double-click `RUN-EDITOR.cmd` or run:
+1. Keep a backup of the original save set.
+2. Open the individual COMRADES `gameplay0.save` file.
+3. Keep the matching `avatar0.save` beside it for automatic loading. Use **Character file** if needed before changing persistent character stats.
+4. Edit a page and click **Apply**. This prepares a verified working result.
+5. Click **Export saves** or press **Ctrl+S**, and choose a separate output folder.
+6. Read the export result before using your existing console-import workflow.
 
-```text
-pythonw FFXV_COMRADES_Save_Editor.pyw
-```
+Applied changes and unapplied form values are tracked separately. Leaving a page protects typed changes; opening another save or closing the app prompts when changes would be lost. Loading a character file preserves drafts on other pages. Controls lock while an operation is running, and operations cannot start while a native close confirmation is pending. A failed Apply retains the last accepted working save and pending exports.
 
-Python 3.11+ with Tkinter is required.
+The session operates on private copies and never invokes the legacy engine on your original file. Export identifies the original save directory by filesystem identity, backs up existing destination files, and attempts to restore its earlier replacements if a later file fails. Its final staged commit refuses to overwrite an intervening new destination. When recovery detects an external change, it preserves that changed file and the backup instead of overwriting it. Superseded working files are removed after an accepted edit; normal shutdown explicitly removes the private workspace. Directory/recovery checks remain best effort under concurrent external changes, and paired exports are not a crash-proof two-file transaction.
 
-## Build a Windows EXE
+## Save format and encryption
 
-Run `BUILD-WINDOWS-EXE.cmd`.
+The editor accepts supported game-encrypted `.save` files and supported plaintext EBB saves. A raw PS4 USB save container or ZIP is a separate input format; this application does not extract/resign console containers or transfer saves to a console.
 
-The build script packages:
+For supported encrypted game files, the core creates and retains the metadata required to re-encrypt edited output. If starting from plaintext, keep its matching `.ffxvmeta.json` sidecar with it when available. An encrypted session cannot silently downgrade to plaintext after an edit.
 
-- `Bundled\ForgeCore.exe`
-- `assets\app_icon.ico`
-- all UI assets under `assets\`
+- Encrypted exports: `gameplay0.save` and/or `avatar0.save`.
+- Plaintext-only exports: `gameplay0.edited.save` and/or `avatar0.edited.save`.
+- Only files with applied changes are exported.
 
-The normal build output is:
+Extreme stat values can be valid in the file format while behaving poorly in the game. The original aggressive weapon-preset confirmation is retained. The port's automated verification does not establish that every stat combination works in-game.
 
-`dist\FFXV_COMRADES_Save_Editor_v1.8.3.exe`
+## Build from source
 
-## Safety
+Double-click `BUILD-WINDOWS.cmd` after installing the prerequisites in [docs/BUILDING.md](docs/BUILDING.md). It compiles the required engine instead of assuming it is already present, validates the matching protocol, builds the application, and packages all required files.
 
-Always keep your own backup before using a modified game save.
+No Python script is needed. The frontend is embedded directly; no npm build step or JavaScript bundler is required. Optional frontend development tests are available through `npm test` and `npm run test:dom` after `npm ci --ignore-scripts`.
 
-The editor deliberately preserves unknown and unexposed fields wherever possible. Structural validation cannot prove that every extreme stat combination is accepted by every game version.
+## Project layout
 
-`MAX ALL` on weapons remains an advanced/aggressive preset. Very large attack values can display in the game while producing incorrect combat damage, including 0-1 actual damage. Use manual moderate values when gameplay reliability matters.
+| Directory | Purpose |
+| --- | --- |
+| `crates/editor-core` | Rust process client, session state, validation and export implementation |
+| `src-tauri` | Tauri application, native commands, configuration and original application icon |
+| `ui` | Embedded interface |
+| `engine` | Original Go engine plus focused port integration tests |
+| `tests` | Pure interface logic, DOM/event and optional browser smoke tests |
+| `scripts` | Reproducible build helpers |
+| `docs` | Build steps, feature parity and validation evidence |
 
-## Evidence notes
-
-- The weapon structure does not expose a verified standalone EXP field.
-- Current weapon level maps to the field historically named `RemodelFailCount` in the extracted schema.
-- Weapon level cap maps to `status_adjust[17]`.
-- Resistance display is the signed inverse of the raw save scalar: `display = -raw`.
-- Only the localized ability IDs listed above are currently exposed by name.
-- Unknown current ability IDs remain preserved.
-- Registered chocobo stats are stored in fixed-size `ChocoboDataStruct` records inside the `ChocoboDataList`; v1.8.3 edits only the validated scalar members.
+The reference release is https://github.com/alsharfa/Final-Fantasy-XV-Multiplayer-Comrades-PS4-Save-Editor/releases/tag/v1.8.3. Its source archive SHA-256 is `766ea4f74e190986ef20b4c03b95d7ba7b9a19f026beb3ff8ee80b524aec793d`. Release assets contain the reviewed v2.0.1 build and its test evidence. The review report records the local review before publication; this repository also contains the release workflow and download links. Earlier v1.8.3 assets remain available in the release history.

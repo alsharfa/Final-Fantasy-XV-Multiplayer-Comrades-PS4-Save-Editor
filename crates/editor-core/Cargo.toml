@@ -1,0 +1,12 @@
+[package]
+name = "ffxv-editor-core"
+version = "2.0.1"
+edition = "2021"
+rust-version = "1.77"
+description = "Rust session and export layer for FFXV COMRADES Save Editor"
+
+[dependencies]
+same-file = "1.0.6"
+serde_json = "1"
+tempfile = { version = "3.27.0", default-features = false }
+

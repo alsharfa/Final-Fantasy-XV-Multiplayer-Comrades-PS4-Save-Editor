@@ -1,43 +1,90 @@
-name: Publish v1.8.3 release
+name: Publish reviewed Rust release
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
+      - 'release-assets/v*/**'
+      - 'docs/releases/**'
       - '.github/workflows/publish-release.yml'
+      - '.github/scripts/verify-release.py'
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: publish-reviewed-release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
-      - name: Create or update GitHub release
+      - name: Verify reviewed source and release packages
+        run: python3 .github/scripts/verify-release.py
+
+      - name: Publish the verified portable package
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TARGET_SHA: ${{ github.sha }}
         shell: bash
         run: |
-          if ! gh release view v1.8.3 --repo "$GH_REPO" >/dev/null 2>&1; then
-            gh release create v1.8.3 \
-              --repo "$GH_REPO" \
-              --target "$TARGET_SHA" \
-              --title "FFXV COMRADES Save Editor v1.8.3" \
-              --notes "Chocobo stats editor for existing registered Chocobos; editable level, caps, stamina, jump, top speed, skill level and injury; MAX ALL preset; no Add Chocobo function; Set Requirement preset removed; includes v1.7.0 reliability/UI fixes and verified weapon ability mapping."
+          set -euo pipefail
+          version="$(python3 -c 'import json; print(json.load(open("src-tauri/tauri.conf.json"))["version"])')"
+          tag="v${version}"
+          prefix="FFXV_COMRADES_Rust_v${version}"
+          directory="release-assets/${tag}"
+          notes="docs/releases/${tag}.md"
+
+          if existing_sha="$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null)"; then
+            if [ "$existing_sha" != "$TARGET_SHA" ]; then
+              echo "The existing tag points to another commit; it was left unchanged." >&2
+              exit 1
+            fi
           fi
 
-          if [ -f .bootstrap/source.tar.xz ]; then
-            cp .bootstrap/source.tar.xz FFXV_COMRADES_Save_Editor_v1.8.3_SOURCE.tar.xz
-            sha256sum FFXV_COMRADES_Save_Editor_v1.8.3_SOURCE.tar.xz > FFXV_COMRADES_Save_Editor_v1.8.3_SOURCE.tar.xz.sha256.txt
-            gh release upload v1.8.3 \
-              FFXV_COMRADES_Save_Editor_v1.8.3_SOURCE.tar.xz \
-              FFXV_COMRADES_Save_Editor_v1.8.3_SOURCE.tar.xz.sha256.txt \
-              --repo "$GH_REPO" \
-              --clobber
+          if draft="$(gh release view "$tag" --repo "$GH_REPO" --json isDraft --jq '.isDraft' 2>/dev/null)"; then
+            echo "Checking the existing release and its assets."
+          else
+            gh release create "$tag" --repo "$GH_REPO" --target "$TARGET_SHA" \
+              --title "FFXV COMRADES Save Editor ${tag} — Rust Edition" \
+              --notes-file "$notes" --draft
+            draft=true
           fi
+
+          verify="$(mktemp -d "$RUNNER_TEMP/ffxv-release.XXXXXX")"
+          trap 'rm -rf "$verify"' EXIT
+          for suffix in Windows_x64.zip Source.zip Review.md SHA256SUMS.txt; do
+            name="${prefix}_${suffix}"
+            remote_names="$(gh release view "$tag" --repo "$GH_REPO" --json assets --jq '.assets[].name')"
+            if ! grep -Fxq -- "$name" <<< "$remote_names"; then
+              if [ "$draft" != true ]; then
+                echo "A published release is missing an expected asset; it was left unchanged." >&2
+                exit 1
+              fi
+              gh release upload "$tag" "$directory/$name" --repo "$GH_REPO"
+            fi
+            gh release download "$tag" --repo "$GH_REPO" --pattern "$name" --dir "$verify"
+            cmp -- "$directory/$name" "$verify/$name"
+          done
+
+          printf '%s\n' "${prefix}_Windows_x64.zip" "${prefix}_Source.zip" \
+            "${prefix}_Review.md" "${prefix}_SHA256SUMS.txt" | sort > "$verify/expected-names.txt"
+          gh release view "$tag" --repo "$GH_REPO" --json assets --jq '.assets[].name' \
+            | sort > "$verify/remote-names.txt"
+          diff -u "$verify/expected-names.txt" "$verify/remote-names.txt"
+
+          if [ "$draft" = true ]; then
+            release_target="$(gh release view "$tag" --repo "$GH_REPO" --json targetCommitish --jq '.targetCommitish')"
+            if [ "$release_target" != "$TARGET_SHA" ]; then
+              echo "The draft release targets another commit; it was left as a draft." >&2
+              exit 1
+            fi
+            gh release edit "$tag" --repo "$GH_REPO" --draft=false --latest
+          fi
+          gh release view "$tag" --repo "$GH_REPO" --json url --jq '.url'
